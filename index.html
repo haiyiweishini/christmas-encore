@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#110c12">
+  <meta name="description" content="《圣诞安可》互动预览。点开浆果，回到 IU 2024 年 9 月 22 日的首尔上岩现场。">
+  <title>圣诞安可 · A Christmas Encore</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/three.min.js" defer></script>
+  <script src="souvenirs.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="concerts.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main id="app" class="app">
+    <div class="stage" id="stage">
+      <div class="tour-posters" aria-hidden="true">
+        <img class="tour-poster" style="--poster-wait: 0s" src="assets/poster-iu.jpg" alt="">
+      </div>
+      <canvas id="canvas" aria-label="可旋转的三维粒子浆果树"></canvas>
+      <div id="markers" class="markers" aria-label="舞台上的场次"></div>
+    </div>
+    <header class="topbar chrome">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"></span> 记忆现场</span>
+      <div class="view-tools">
+        <button id="camera" type="button" aria-pressed="false">开启手势</button>
+        <button id="portrait" type="button" aria-pressed="false" aria-label="切换竖屏取景">9:16</button>
+        <button id="clean" type="button" aria-pressed="false">净屏</button>
+      </div>
+    </header>
+    <section class="editorial chrome" aria-label="作品介绍">
+      <p class="eyebrow encore-edition" lang="en">A CHRISTMAS ENCORE</p>
+      <h1><span>圣诞</span><span>安可</span></h1>
+      <p id="intro-copy" class="intro">先听一场安可。</p>
+      <button id="skip" class="text-button" type="button">跳过开场</button>
+      <p id="scene-hint" class="hint" hidden>拖动转树，点浆果看现场。</p>
+    </section>
+    <nav class="controls chrome" aria-label="舞台操作">
+      <button id="formation" class="pill pill-main" type="button" disabled><span class="spark" aria-hidden="true"></span><span id="formation-label">散开</span></button>
+      <button id="events" class="pill" type="button">场次</button>
+      <button id="record-sleeves" class="pill" type="button">专辑</button>
+      <button id="replay" class="pill replay" type="button">重播开场</button>
+    </nav>
+    <div class="stage-caption chrome" aria-hidden="true"><span></span><p id="caption">舞台即将亮起</p></div>
+    <p id="message" class="message" role="status" hidden></p>
+    <button id="leave-clean" class="leave-clean" type="button" hidden>退出净屏</button>
+  </main>
+
+  <dialog id="event-drawer" class="drawer" aria-labelledby="event-title">
+    <div class="dialog-heading">
+      <div><p id="event-collection" class="eyebrow">演唱会回忆 · 预览</p><h2 id="event-title">现场场次</h2></div>
+      <button class="icon-button" id="close-drawer" type="button" aria-label="关闭场次">×</button>
+    </div>
+    <div id="event-list" class="event-list"></div>
+  </dialog>
+  <dialog id="detail" class="detail" aria-labelledby="detail-title">
+    <div class="dialog-heading">
+      <div><p id="detail-date" class="eyebrow"></p><h2 id="detail-title"></h2></div>
+      <button class="icon-button" id="close-detail" type="button" aria-label="关闭回忆">×</button>
+    </div>
+    <p id="detail-place" class="detail-place"></p>
+    <div id="event-screen" class="screen">
+      <img id="cover" alt="演出照片">
+      <video id="video" controls playsinline preload="none" hidden></video>
+      <button id="play" class="pill pill-main play" type="button"><span aria-hidden="true">▶</span><span id="play-label">播放现场视频</span></button>
+    </div>
+    <p id="detail-note" class="detail-note">现场照片与原声视频</p>
+  </dialog>
+  <dialog id="album-gallery" class="album-gallery" aria-labelledby="album-gallery-title">
+    <div class="dialog-heading">
+      <div><p class="eyebrow">圣诞安可</p><h2 id="album-gallery-title">专辑封面</h2></div>
+      <button class="icon-button" id="close-albums" type="button" aria-label="关闭专辑封面">×</button>
+    </div>
+    <div class="album-grid" id="album-grid"></div>
+    <div class="album-expand" id="album-expand" hidden>
+      <img id="album-large" alt="">
+      <button id="album-return" class="pill" type="button">全部专辑</button>
+    </div>
+  </dialog>
+  <script>
+    if (location.protocol === 'file:') document.documentElement.classList.add('local-file');
+  </script>
+</body>
+</html>
