@@ -25,7 +25,30 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = matchMedia('(max-width: 680px)').matches;
   const { polar } = window.berryStageMath;
-  const concerts = window.berryConcerts.map(item => ({ ...item, home: polar(...item.home) }));
+  const concertPositions = galleryPositions();
+  const concerts = window.berryConcerts.map((item, index) => ({
+    ...item, ...(window.berryConcerts.length > 5 ? concertPositions[index] : { home: polar(...item.home) }),
+  }));
+  const concertCount = concerts.length === 20 ? '二十' : concerts.length;
+  byId('intro-copy').textContent =
+    '把' + concertCount + '场演唱会的歌声，挂进一棵圣诞树。';
+
+  function galleryPositions() {
+    const layers = [[-1.52, 6], [-.62, 6], [.24, 5], [1.15, 3]];
+    let index = 0;
+    return layers.flatMap(([y, count], layer) => Array.from({ length: count }, (_, row) => {
+      const slotIndex = index++;
+      const a = (row / count) * Math.PI * 2 + layer * .54;
+      const radius = 2.17 * Math.pow((2.8 - y) / 5.16, .82) + .24;
+      const lane = slotIndex % 2;
+      const slot = Math.floor(slotIndex / 2) * Math.PI * .2 + lane * .29;
+      return {
+        home: polar(a, radius, y),
+        away: polar(slot, lane ? 2.52 : 3.05, (lane ? 1.28 : -.63) + Math.sin(slot) * .39),
+      };
+    }));
+  }
+
   const tips = Object.fromEntries(['skip', 'formation', 'formation-label', 'scene-hint', 'caption', 'message', 'camera', 'portrait', 'clean', 'leave-clean'].map(id => [id, byId(id)]));
   let renderer;
   let currentEvent = null;
@@ -78,7 +101,7 @@
     tips['formation-label'].textContent = goal ? '聚拢' : '散开';
     tips.formation.setAttribute('aria-pressed', String(Boolean(goal)));
     tips.caption.textContent = goal ? '现场相框' : '点一颗浆果，重回现场';
-    tips['scene-hint'].textContent = goal ? '点相框看现场。' : small ?
+    tips['scene-hint'].textContent = goal ? '拖动找场，点相框看现场。' : small ?
       '横滑转树 · 上滑俯视 · 双击回全景' : '拖动转树 · 滚轮缩放';
   }
 

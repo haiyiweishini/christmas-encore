@@ -4,8 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#110c12">
-  <meta name="description" content="《圣诞安可》互动预览。点开浆果，回到 IU 2024 年 9 月 22 日的首尔上岩现场。">
   <title>圣诞安可 · A Christmas Encore</title>
+  <meta name="description" content="把二十场演唱会的歌声挂进一棵圣诞树。点开浆果或相框，回到那天的现场。">
+  <meta property="og:title" content="圣诞安可 · A Christmas Encore">
+  <meta property="og:description" content="二十场演唱会，二十段现场回忆。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://haiyiweishini.github.io/christmas-encore/">
+  <meta property="og:image" content="https://haiyiweishini.github.io/christmas-encore/assets/standby.jpg">
+  <link rel="canonical" href="https://haiyiweishini.github.io/christmas-encore/">
   <link rel="stylesheet" href="style.css">
   <script src="vendor/three.min.js" defer></script>
   <script src="souvenirs.js" defer></script>
@@ -18,6 +24,10 @@
     <div class="stage" id="stage">
       <div class="tour-posters" aria-hidden="true">
         <img class="tour-poster" style="--poster-wait: 0s" src="assets/poster-iu.jpg" alt="">
+        <img class="tour-poster" style="--poster-wait: -60s" src="assets/poster-xue.jpg" alt="">
+        <img class="tour-poster" style="--poster-wait: -45s" src="assets/poster-iu-seoul.jpg" alt="">
+        <img class="tour-poster" style="--poster-wait: -30s" src="assets/poster-xue-skyscraper.jpg" alt="">
+        <img class="tour-poster" style="--poster-wait: -15s" src="assets/poster-iu-encore-teaser.jpg" alt="">
       </div>
       <canvas id="canvas" aria-label="可旋转的三维粒子浆果树"></canvas>
       <div id="markers" class="markers" aria-label="舞台上的场次"></div>
@@ -33,7 +43,7 @@
     <section class="editorial chrome" aria-label="作品介绍">
       <p class="eyebrow encore-edition" lang="en">A CHRISTMAS ENCORE</p>
       <h1><span>圣诞</span><span>安可</span></h1>
-      <p id="intro-copy" class="intro">先听一场安可。</p>
+      <p id="intro-copy" class="intro">把二十场演唱会的歌声，挂进一棵圣诞树。</p>
       <button id="skip" class="text-button" type="button">跳过开场</button>
       <p id="scene-hint" class="hint" hidden>拖动转树，点浆果看现场。</p>
     </section>
@@ -50,7 +60,7 @@
 
   <dialog id="event-drawer" class="drawer" aria-labelledby="event-title">
     <div class="dialog-heading">
-      <div><p id="event-collection" class="eyebrow">演唱会回忆 · 预览</p><h2 id="event-title">现场场次</h2></div>
+      <div><p id="event-collection" class="eyebrow">演唱会回忆</p><h2 id="event-title">按日期找场</h2></div>
       <button class="icon-button" id="close-drawer" type="button" aria-label="关闭场次">×</button>
     </div>
     <div id="event-list" class="event-list"></div>

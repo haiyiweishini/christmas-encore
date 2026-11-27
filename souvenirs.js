@@ -18,6 +18,14 @@
       bearing: -153, radius: 2.55, pitch: -.34, yawOffset: -.12, roll: .10, size: 1.00, away: [-.02, 2.86, -1.45] },
     { artist: 'IU', title: 'Love Poem', image: 'assets/album-iu-love-poem.jpg', edge: 0x435777,
       bearing: 29, radius: 2.56, pitch: -.16, yawOffset: -.10, roll: -.16, size: 1.21, away: [1.57, 2.83, -1.27] },
+    { artist: '薛之谦', title: '初学者', image: 'assets/album-xue.jpg', edge: 0x453c48,
+      bearing: 137, radius: 2.50, pitch: -.35, yawOffset: .09, roll: -.09, size: 1.07, away: [2.49, .36, -.66], awayNarrow: [2.57, .74, -.66] },
+    { artist: '薛之谦', title: '天外来物', image: 'assets/album-xue-extraterrestrial.jpg', edge: 0x2d3d58,
+      bearing: 54, radius: 2.43, pitch: -.21, yawOffset: -.17, roll: .12, size: 1.17, away: [2.69, 1.69, -1.31] },
+    { artist: '薛之谦', title: '守村人', image: 'assets/album-xue-guardian.jpg', edge: 0x666254,
+      bearing: 86, radius: 2.55, pitch: -.62, yawOffset: -.17, roll: -.12, size: 1.04, away: [1.12, -1.78, 1.04] },
+    { artist: '周杰伦', title: '七里香', image: 'assets/album-jay.jpg', edge: 0x87715b, width: .536,
+      bearing: 171, radius: 2.47, pitch: -.22, yawOffset: .18, roll: .13, size: 1.11, away: [-.63, -1.83, 1.10], awayNarrow: [-1.67, -1.83, 1.10] },
   ];
   window.berryAlbums = albums;
 
@@ -61,6 +69,24 @@
       const path = new THREE.CatmullRomCurve3(coordinates.map(p => new THREE.Vector3(...p)));
       mount(new THREE.TubeGeometry(path, 12, thickness, 5, false), tone, parent);
     }
+    function photoToy(filename, width, height) {
+      const toy = new THREE.Group();
+      const geometry = new THREE.PlaneGeometry(width, height, 16, 16);
+      const positions = geometry.getAttribute('position');
+      for (let i = 0; i < positions.count; i++) {
+        const x = positions.getX(i) / width * 2;
+        const y = positions.getY(i) / height * 2;
+        positions.setZ(i, .065 * (1 - x * x) * (1 - y * y));
+      }
+      new THREE.TextureLoader().load(filename, map => {
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.anisotropy = 4;
+        const photo = new THREE.MeshBasicMaterial({ map, alphaTest: .32, toneMapped: false, color: 0xe2d7cd });
+        mount(geometry, photo, toy);
+      });
+      return toy;
+    }
+
     const crystals = paintedTexture(192, (ctx, size) => {
       const colour = ctx.createLinearGradient(0, size * .76, size, size * .15);
       colour.addColorStop(0, '#aab0c4');
@@ -154,6 +180,35 @@
       return object;
     }
 
+    function xueLightstick() {
+      const group = new THREE.Group();
+      const grip = material(0x574846, 90);
+      const bronze = material(0xb66c21, 85, { emissive: 0x7e3710, emissiveIntensity: .55 });
+      const gold = material(0xffc066, 96, { emissive: 0xff8028, emissiveIntensity: .48 });
+      const tube = material(0xffecce, 85, { emissive: 0xffc982, emissiveIntensity: .73 });
+      mount(cylinder(.063,.045,.292), grip, group, 0,-.253,0);
+      mount(cylinder(.048,.051,.030), steel, group, 0,-.399,0);
+      mount(new THREE.IcosahedronGeometry(.073, 1), bronze, group, 0,-.475,0);
+      oval(group, steel, [.019,.023,.008], 0,-.202,.061);
+      oval(group, grip, [.011,.014,.004], 0,-.202,.068);
+      const capsule = new THREE.CapsuleGeometry(.078, .43, 8, 20);
+      capsule.scale(1,1,.48);
+      mount(capsule, tube, group, 0,.245,0);
+      const wing = new THREE.Shape();
+      wing.moveTo(0,-.139);
+      wing.bezierCurveTo(-.06,-.073,-.14,-.072,-.195,-.054);
+      wing.bezierCurveTo(-.228,-.017,-.152,.023,-.154,.113);
+      wing.bezierCurveTo(-.144,.188,-.068,.060,0,.036);
+      wing.bezierCurveTo(.068,.060,.144,.188,.154,.113);
+      wing.bezierCurveTo(.152,.023,.228,-.017,.195,-.054);
+      wing.bezierCurveTo(.14,-.072,.06,-.073,0,-.139);
+      const guard = new THREE.ExtrudeGeometry(wing, { depth: .039, bevelEnabled: true, bevelThickness: .015, bevelSize: .012, bevelSegments: 3, curveSegments: 12 });
+      mount(guard, steel, group, 0,0,-.021);
+      const accent = mount(guard, gold, group, 0,-.028,.043);
+      accent.scale.set(.57,.65,.38);
+      return group;
+    }
+
     const sleeveHeight = .593;
     const sleeveDepth = .048;
     const sleeveTextures = new THREE.TextureLoader();
@@ -192,6 +247,10 @@
     const items = [
       { object:guitar(), home:[-2.13,-1.94,.62], away:[-2.13,-.65,.62], turn:-.32, pitch:-.17, lean:.46, size:.86 },
       { object:ike(), home:[-1.98,-2.00,1.92], away:[2.12,1.07,-.18], turn:-.07, pitch:-.06, lean:-.17, size:.95 },
+      { object:photoToy('assets/toy-pretzel.webp',.49,.70), home:[.04,-2.03,2.30], away:[-1.13,-1.55,1.22], turn:.05, lean:.12, size:.91, photo:true },
+      { object:photoToy('assets/toy-goodees.webp',.58,.55), home:[.55,-2.10,2.53], away:[.67,-1.51,1.56], turn:-.11, lean:-.11, size:.86, photo:true },
+      { object:photoToy('assets/toy-goodees-cap.webp',.48,.55), home:[-1.63,-2.09,-1.79], away:[-1.86,1.54,-.55], turn:.13, lean:.07, size:.89, photo:true },
+      { object:xueLightstick(), home:[2.20,-1.89,1.03], away:[1.87,-1.38,1.36], turn:.36, pitch:-.26, lean:-.44, size:.89 },
       ...albums.map(placeSleeve),
     ];
     items.forEach(item => root.add(item.object));
@@ -205,7 +264,7 @@
       const forward = Math.cos(relative);
       const overhead = ease(.40, .85, viewer.elevation);
       const canopy = 1 - ease(.30, .78, scatter);
-      items.forEach(({ object, home, away, awayNarrow = away, turn, pitch = 0, lean, size, album }, index) => {
+      items.forEach(({ object, home, away, awayNarrow = away, turn, pitch = 0, lean, size, album, photo }, index) => {
         const delay = index % 8 * .014;
         const opened = ease(.28 + delay, .86 + delay, scatter);
         object.visible = strength > .02;
@@ -221,7 +280,7 @@
         const sway = opened * Math.sin(oscillation * .89);
         const bearingToCamera = cameraAngle + facing - turn;
         const turnToCamera = Math.atan2(Math.sin(bearingToCamera), Math.cos(bearingToCamera));
-        const yaw = album ? turn + opened * turnToCamera : turn + sway * .33;
+        const yaw = photo ? turn + facing + sway * .09 : album ? turn + opened * turnToCamera : turn + sway * .33;
         const airbornePitch = album ? -viewer.elevation + .10 + lean * .40 : .17;
         object.rotation.set(blend(pitch, airbornePitch, opened), yaw, lean, 'YXZ');
         object.scale.setScalar(strength * size * (album ? blend(1, .84, opened) : 1));

@@ -26,12 +26,12 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .tour-poster {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
   filter: saturate(.56) brightness(.84); will-change: opacity, transform;
-  animation: backstage-poster 22s linear var(--poster-wait) infinite both;
+  animation: backstage-poster 75s linear var(--poster-wait) infinite both;
 }
 @keyframes backstage-poster {
   0% { opacity: .07; transform: translateY(5%); }
   5%, 15% { opacity: .24; }
-  78%, 100% { opacity: 0; transform: translateY(-5%); }
+  23%, 100% { opacity: 0; transform: translateY(-5%); }
 }
 .stage::before {
   content: ""; pointer-events: none; position: absolute; inset: 0; z-index: 1;
