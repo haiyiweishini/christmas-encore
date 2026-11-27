@@ -189,6 +189,12 @@ dialog::backdrop { background: #0d080dbd; backdrop-filter: blur(5px); }
 .screen.portrait-media { aspect-ratio: 3 / 4; width: min(100%, 42svh); margin-inline: auto; }
 .screen img, .screen video { width: 100%; height: 100%; display: block; object-fit: contain; }
 .play { position: absolute; bottom: 13px; left: 12px; }
+.enable-sound { position: absolute; top: 10px; left: 10px; }
+.detail-hand-hint { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+.marker.hand-target:not(.photo)::before {
+  content: ""; position: absolute; inset: 5px; pointer-events: none; border: 1px solid var(--gold); border-radius: 50%;
+}
+.marker.photo.hand-target .frame { border-color: var(--gold); box-shadow: 0 0 0 2px #eabb8470, 0 12px 40px #000a; }
 .album-gallery { width: min(860px, calc(100% - 24px)); }
 .album-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
 .album-card {

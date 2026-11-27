@@ -4,6 +4,8 @@
 
 个人非商业演唱会回忆，收录二十场现场照片及原声视频。点开树上的浆果、散开后的相框或「场次」列表即可观看。
 
+开启手势后，张手散开、握拳聚拢、左右挥手转舞台，拇指食指捏合打开高亮场次。详情可左右挥动切换、捏合播放或暂停、握拳返回。若浏览器要求手动开启有声播放，页面会提供原声按钮。
+
 Three.js 许可证见 [vendor/three-LICENSE.txt](vendor/three-LICENSE.txt)。
 
 周边造型参考 made EDAM 的 [IU I‑KE 第三代](https://www.madeedam.com/us/goods/goods_view.php?goodsNo=1000001840) 和 [Bye summer 水钻吉他](https://www.madeedam.com/us/goods/goods_view.php?goodsNo=1000002120)。唱片盒封面来自 Apple Music 的 [The Winning](https://music.apple.com/us/album/the-winning-ep/1731352613)、[初学者](https://music.apple.com/us/album/%E5%88%9D%E5%AD%A6%E8%80%85/1787929894) 和 [七里香](https://music.apple.com/cn/album/%E4%B8%83%E9%87%8C%E9%A6%99/536114662)。
