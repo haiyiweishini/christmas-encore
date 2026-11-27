@@ -110,7 +110,7 @@
 
   function updateSceneHint() {
     if (capture) tips['scene-hint'].textContent = goal ? '左右挥手转舞台 · 拇指食指捏合选中 · 握拳聚拢' :
-      '张手散开 · 左右挥手转树 · 拇指食指捏合选中';
+      '张手停稳再散开 · 左右挥手转树 · 拇指食指捏合选中';
     else tips['scene-hint'].textContent = goal ? '拖动找场，点相框看现场。' : small ?
       '横滑转树 · 上滑俯视 · 双击回全景' : '拖动转树 · 滚轮缩放';
   }
@@ -645,19 +645,40 @@
   let timer = null;
   let candidate = '';
   let since = 0;
+  let holdPoint = null;
   let gestureUsed = false;
   let swipeStart = null;
+  let lastHandFrame = 0;
   let lastHandAction = -Infinity;
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-  function classify(points) {
+  const fingers = [[8, 6], [12, 10], [16, 14], [20, 18]];
+  const holdTime = { open: 820, fist: 630, pinch: 280 };
+
+  function palmPosition(hand) {
+    return {
+      x: (hand[0].x + hand[5].x + hand[17].x) / 3,
+      y: (hand[0].y + hand[5].y + hand[17].y) / 3,
+    };
+  }
+
+  function classify(points, position) {
     const centre = points[0];
-    const extended = [[8, 6], [12, 10], [16, 14], [20, 18]].map(([tip, joint]) =>
-      distance(points[tip], centre) > distance(points[joint], centre) * 1.17);
     const palm = distance(points[9], centre);
-    if (palm > .025 && extended.slice(1).filter(Boolean).length >= 2 &&
+    if (palm <= .025) return '';
+    const extended = fingers.map(([tip, joint]) =>
+      distance(points[tip], centre) > distance(points[joint], centre) * 1.17);
+    if (extended.slice(1).filter(Boolean).length >= 2 &&
         distance(points[4], points[8]) < palm * .36) return 'pinch';
     const count = extended.filter(Boolean).length;
-    return count === 4 ? 'open' : count <= 1 ? 'fist' : '';
+    if (count === 4) return 'open';
+    if (count > 1 || position.y > .75 || position.y < .14 || position.x < .13 || position.x > .87) return '';
+    const visible = [0, 4, 8, 12, 16, 20].every(index => {
+      const point = points[index];
+      return point.x > .025 && point.x < .975 && point.y > .025 && point.y < .94;
+    });
+    const folded = fingers.filter(([tip, joint]) =>
+      distance(points[tip], centre) < distance(points[joint], centre) * 1.02).length;
+    return visible && folded >= 3 && distance(points[4], points[9]) < palm * 1.05 ? 'fist' : '';
   }
 
   function highlightHandTarget(index) {
@@ -686,20 +707,18 @@
     highlightHandTarget(target);
   }
 
-  function swipeByHand(hand, now) {
-    // The front camera's landmarks are unmirrored, so reverse x for the viewer.
-    const x = 1 - (hand[0].x + hand[5].x + hand[17].x) / 3;
-    const y = (hand[0].y + hand[5].y + hand[17].y) / 3;
+  function swipeByHand({ x, y }, now) {
     if (!swipeStart || now - swipeStart.time > 620) swipeStart = { x, y, time: now };
-    const dx = x - swipeStart.x;
-    if (now - lastHandAction < 650 || Math.abs(dx) < .17 || Math.abs(dx) < Math.abs(y - swipeStart.y) * 1.65) return false;
+    const dx = swipeStart.x - x;
+    if (now - lastHandAction < 650 || Math.abs(dx) < .13 || Math.abs(dx) < Math.abs(y - swipeStart.y) * 1.65) return false;
     lastHandAction = now;
     swipeStart = null;
     gestureUsed = true;
     if (detail.open) switchConcert(dx < 0 ? 1 : -1);
     else if (!modalOpen()) {
-      angle += Math.sign(dx) * (reduced ? .72 : .16);
-      if (!reduced) velocity = Math.sign(dx) * 3.2;
+      const turn = -Math.sign(dx);
+      angle += turn * (reduced ? .72 : .16);
+      if (!reduced) velocity = turn * 3.2;
     }
     return true;
   }
@@ -719,26 +738,41 @@
     }
   }
 
+  function resetHandCandidate() {
+    candidate = '';
+    holdPoint = null;
+    swipeStart = null;
+    gestureUsed = false;
+  }
+
   function evaluateHand() {
     if (!capture || capture.readyState < 2 || animateIntro) return;
     const now = performance.now();
     if (pointers.size || now - lastPointerDrag < 220) {
-      candidate = '';
-      swipeStart = null;
+      resetHandCandidate();
       return;
     }
+    if (now - lastHandFrame > 320) resetHandCandidate();
+    lastHandFrame = now;
     try {
       const frame = tracker.detectForVideo(capture, now);
       const hand = frame.landmarks[0];
-      const next = hand ? classify(hand) : '';
+      const position = hand && palmPosition(hand);
+      const next = hand ? classify(hand, position) : '';
       if (candidate !== next) {
         candidate = next;
         since = now;
+        holdPoint = position;
         gestureUsed = false;
         swipeStart = null;
       }
-      if (candidate === 'open' && swipeByHand(hand, now)) return;
-      if (candidate && !gestureUsed && now - since >= (candidate === 'pinch' ? 280 : 390) && now - lastHandAction >= 650) {
+      if (candidate === 'open' && swipeByHand(position, now)) return;
+      if ((candidate === 'open' || candidate === 'fist') &&
+          Math.hypot(position.x - holdPoint.x, position.y - holdPoint.y) > (candidate === 'fist' ? .028 : .038)) {
+        holdPoint = position;
+        since = now;
+      }
+      if (candidate && !gestureUsed && now - since >= holdTime[candidate] && now - lastHandAction >= 650) {
         gestureUsed = true;
         if (candidate === 'open' && (modalOpen() || goal)) return;
         if (candidate === 'fist' && !modalOpen() && !goal) return;
@@ -756,8 +790,8 @@
     stream?.getTracks().forEach(track => track.stop());
     stream = null;
     capture = null;
-    candidate = '';
-    swipeStart = null;
+    resetHandCandidate();
+    lastHandFrame = 0;
     lastHandAction = -Infinity;
     highlightHandTarget(-1);
     handHint.hidden = true;
@@ -794,7 +828,7 @@
       tips.camera.textContent = '关闭手势';
       tips.camera.setAttribute('aria-pressed', 'true');
       updateSceneHint();
-      showMessage('张手散开，握拳聚拢。张开手左右挥动转树，拇指食指捏合选中。');
+      showMessage('张手停稳散开，握拳停稳聚拢。左右挥动转树，拇指食指捏合选中。');
     } catch {
       stopCamera();
       showMessage('手势暂时无法开启。舞台按钮、鼠标和触屏仍可使用。');
