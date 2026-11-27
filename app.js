@@ -652,7 +652,7 @@
   let lastHandAction = -Infinity;
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
   const fingers = [[8, 6], [12, 10], [16, 14], [20, 18]];
-  const holdTime = { open: 820, fist: 630, pinch: 280 };
+  const holdTime = { open: 820, fist: 630, pinch: 190 };
 
   function palmPosition(hand) {
     return {
@@ -667,8 +667,16 @@
     if (palm <= .025) return '';
     const extended = fingers.map(([tip, joint]) =>
       distance(points[tip], centre) > distance(points[joint], centre) * 1.17);
-    if (extended.slice(1).filter(Boolean).length >= 2 &&
-        distance(points[4], points[8]) < palm * .36) return 'pinch';
+    const thumb = points[4];
+    const index = points[8];
+    const pinchGap = Math.hypot(thumb.x - index.x, thumb.y - index.y);
+    const pinchLimit = palm * (candidate === 'pinch' ? .56 : .45);
+    if (pinchGap < pinchLimit && Math.abs(thumb.z - index.z) < palm * .60) {
+      const otherFingersOpen = extended.slice(1).filter(Boolean).length >= 2;
+      const indexReachesOut = distance(index, points[5]) > palm * .45 &&
+        distance(index, points[12]) > palm * .48;
+      if (otherFingersOpen || indexReachesOut) return 'pinch';
+    }
     const count = extended.filter(Boolean).length;
     if (count === 4) return 'open';
     if (count > 1 || position.y > .75 || position.y < .14 || position.x < .13 || position.x > .87) return '';
@@ -772,7 +780,19 @@
         holdPoint = position;
         since = now;
       }
-      if (candidate && !gestureUsed && now - since >= holdTime[candidate] && now - lastHandAction >= 650) {
+      const selecting = candidate === 'pinch' && !modalOpen();
+      if (candidate && !gestureUsed && now - since >= holdTime[candidate] &&
+          now - lastHandAction >= (selecting ? 260 : 650)) {
+        if (selecting && (handTarget < 0 || markButtons[handTarget].hidden)) {
+          updateHandTarget(stage.clientWidth, stage.clientHeight);
+          if (handTarget < 0) {
+            if (now - since >= 850) {
+              gestureUsed = true;
+              showMessage('先左右挥手，把一场演唱会转进画面，再捏合打开。');
+            }
+            return;
+          }
+        }
         gestureUsed = true;
         if (candidate === 'open' && (modalOpen() || goal)) return;
         if (candidate === 'fist' && !modalOpen() && !goal) return;
